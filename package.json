@@ -1,6 +1,6 @@
 {
   "name": "boiling-living-room",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "private": true,
   "description": "임계점의 거실 — 가족 생존 게임",
   "author": "Boiling Living Room",
@@ -28,7 +28,7 @@
     "files": [
       "main.js", "package.json", "index.html",
       "shift-integration.js", "shift-integration.css",
-      "presentation.css", "survival.css", "industrial-ui.css", "events.js",
+      "presentation.css", "survival.css", "industrial-ui.css", "events.js", "localization.js",
       "survival-engine.js", "save-game.js", "audio-ui.js", "intro-ui.js", "title-ui.js", "survival-ui.js",
       "GameTrailerVideo.mp4", "GamePlayLobby_Bgm.mp3", "GamePlay_Bgm.mp3", "GameOverDespair_Bgm.mp3", "GameEnding_Bgm.mp3", "assets/**/*.png", "assets/game-icon.ico"
     ],

@@ -6,6 +6,7 @@ function titleMarkup(){return `<section class="title-screen" aria-label="게임 
     <p class="title-prelude">외부 수위 상승 · 가족 생존 기록 접속</p><h2>임계점의<br><span>거실</span><small>THE BOILING LIVING ROOM</small></h2>
     <p class="title-description">문이 닫힌 뒤에도 선택은 계속된다.<br>네 사람과 30일을 버텨라.</p>
     ${mainMenuMarkup()}
+    ${languageMarkup()}
     <div class="title-rules"><span><b>04</b> 가족 구성원</span><span><b>30</b> 생존 일수</span><span><b>60</b> 선택 제한 / 초</span></div>
   </div><div class="title-art" aria-hidden="true"><div class="title-halo"></div><div class="title-family">${Object.entries(characterArt).map(([id,c])=>`<img class="title-person title-${id}" src="${c.image}" alt="">`).join('')}</div><div class="title-caption"><span>RESIDENT FILE / 04</span><p>우리는 아직, 이곳에 있다.</p></div></div></div>
   <footer class="title-footer"><span>▰ &nbsp; 외부 통신 불안정 <em>／</em> 대피 명령 대기</span><span>매일 한 번의 선택. 되돌릴 수 없는 결과.</span></footer>

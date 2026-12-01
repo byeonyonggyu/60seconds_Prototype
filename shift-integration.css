@@ -39,3 +39,8 @@
 .scene-messages .scene-caption{display:block;flex:0 1 auto}
 .scene-messages .resource-toast{flex:0 1 500px;pointer-events:auto}
 @media(max-width:700px){.scene-messages{top:151px;left:13px;right:13px;flex-direction:column;gap:5px}.scene-messages .resource-toast{flex:auto;max-height:72px}}
+.title-copy .language-setting,.game-audio-panel .language-setting{display:flex;align-items:center;gap:8px;margin:8px 0;color:#e4d886;font-size:12px}
+.language-setting select{font:inherit;color:#f5e4a0;background:#131710;border:1px solid #837846;padding:3px 8px}
+html[lang=en] .title-copy h2{font-size:clamp(25px,4.5vw,65px)}
+html[lang=en] .title-copy h2 small{display:none}
+html[lang=en] .hud-resources button span{white-space:normal}
