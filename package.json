@@ -1,0 +1,43 @@
+{
+  "name": "boiling-living-room",
+  "version": "1.0.9",
+  "private": true,
+  "description": "임계점의 거실 — 가족 생존 게임",
+  "author": "Boiling Living Room",
+  "main": "main.js",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "postinstall": "node scripts/install-electron.cjs",
+    "start": "electron .",
+    "desktop": "electron .",
+    "test": "node game.test.cjs && node scripts/audio.test.cjs && node scripts/intro.test.cjs && node scripts/desktop.test.cjs",
+    "build": "node scripts/build-portable.cjs",
+    "build:dir": "electron-builder --win --x64 --dir"
+  },
+  "devDependencies": {
+    "electron": "44.4.5",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "com.boilinglivingroom.game",
+    "productName": "Boiling Living Room",
+    "asar": true,
+    "compression": "normal",
+    "electronDist": "node_modules/electron/dist",
+    "directories": { "output": "release" },
+    "files": [
+      "main.js", "package.json", "index.html",
+      "shift-integration.js", "shift-integration.css",
+      "presentation.css", "survival.css", "industrial-ui.css", "events.js",
+      "survival-engine.js", "save-game.js", "audio-ui.js", "intro-ui.js", "title-ui.js", "survival-ui.js",
+      "GameTrailerVideo.mp4", "GamePlayLobby_Bgm.mp3", "GamePlay_Bgm.mp3", "GameOverDespair_Bgm.mp3", "GameEnding_Bgm.mp3", "assets/**/*.png", "assets/game-icon.ico"
+    ],
+    "win": {
+      "target": [{ "target": "portable", "arch": ["x64"] }],
+      "icon": "assets/game-icon.ico",
+      "signAndEditExecutable": true,
+      "signExecutable": false
+    },
+    "portable": { "artifactName": "Boiling-Living-Room-${version}-portable.exe" }
+  }
+}

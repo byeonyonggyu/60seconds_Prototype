@@ -1,0 +1,88 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Steam Media Recorder</title>
+<style>
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}
+</style>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<video id="trailer" src="../GameTrailerVideo.mp4" preload="auto" playsinline></video>
+<audio id="bgm" src="../GamePlay_Bgm.mp3" preload="auto" loop></audio>
+<script>
+'use strict';
+const {ipcRenderer}=require('electron');
+const fs=require('node:fs');
+const path=require('node:path');
+const outputDir=path.join(process.cwd(),'assets','steam-media');
+const canvas=document.querySelector('#stage'),ctx=canvas.getContext('2d');
+const trailer=document.querySelector('#trailer'),bgm=document.querySelector('#bgm');
+const shots=['screen-01-title.png','screen-02-living-room.png','screen-03-journal.png','screen-04-family-status.png','screen-05-expedition.png'];
+const captions=[
+ ['침수된 도시, 닫힌 문','임계점의 거실'],
+ ['네 사람과 30일','거실에 남은 가족을 지켜라'],
+ ['매일 한 번의 선택','사회적 문제와 생존이 맞닿는 일지'],
+ ['모든 선택은 흔적을 남긴다','건강 · 멘탈 · 허기 · 갈증 · 가치관'],
+ ['문밖으로 보내는 사람','장비와 확률, 부상과 실종의 위험']
+];
+const images=[];
+function loadImage(name){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=path.join(outputDir,name).replaceAll('\\','/');});}
+function waitMedia(el){return new Promise((resolve,reject)=>{if(el.readyState>=2)return resolve();el.addEventListener('loadeddata',resolve,{once:true});el.addEventListener('error',reject,{once:true});});}
+function cover(source,scale=1,dx=0,dy=0,alpha=1){
+ const sw=source.videoWidth||source.naturalWidth,sh=source.videoHeight||source.naturalHeight;
+ const base=Math.max(canvas.width/sw,canvas.height/sh)*scale,w=sw*base,h=sh*base;
+ ctx.globalAlpha=alpha;ctx.drawImage(source,(canvas.width-w)/2+dx,(canvas.height-h)/2+dy,w,h);ctx.globalAlpha=1;
+}
+function smoothstep(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
+function vignette(){const g=ctx.createRadialGradient(960,500,220,960,540,1050);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.68)');ctx.fillStyle=g;ctx.fillRect(0,0,1920,1080);}
+function caption(lines,alpha){
+ ctx.save();ctx.globalAlpha=alpha;ctx.textAlign='left';ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=22;
+ ctx.fillStyle='#f2e9c7';ctx.font='600 32px "Malgun Gothic",sans-serif';ctx.fillText(lines[0],110,865);
+ ctx.fillStyle='#fff';ctx.font='700 62px "Malgun Gothic",sans-serif';ctx.fillText(lines[1],110,940);
+ ctx.fillStyle='#d6a354';ctx.fillRect(110,974,190,5);ctx.restore();
+}
+function drawTitleCard(t){
+ ctx.fillStyle='#050706';ctx.fillRect(0,0,1920,1080);const a=smoothstep(10,11.2,t)*(1-smoothstep(11.6,12,t));
+ ctx.globalAlpha=a;ctx.textAlign='center';ctx.fillStyle='#d6a354';ctx.font='500 25px "Malgun Gothic",sans-serif';ctx.fillText('2038 · NEW SONGDO · SHELTER 04',960,455);
+ ctx.fillStyle='#f3edcf';ctx.font='700 92px "Malgun Gothic",sans-serif';ctx.fillText('임계점의 거실',960,575);
+ ctx.fillStyle='#a7b5ac';ctx.font='400 27px "Malgun Gothic",sans-serif';ctx.fillText('THE BOILING LIVING ROOM',960,634);ctx.globalAlpha=1;
+}
+function drawOutro(t){
+ ctx.fillStyle='#030504';ctx.fillRect(0,0,1920,1080);const a=smoothstep(58,59,t);
+ ctx.globalAlpha=a;ctx.textAlign='center';ctx.fillStyle='#f3edcf';ctx.font='700 90px "Malgun Gothic",sans-serif';ctx.fillText('임계점의 거실',960,495);
+ ctx.fillStyle='#d6a354';ctx.font='500 30px "Malgun Gothic",sans-serif';ctx.fillText('30일 · 네 사람 · 되돌릴 수 없는 선택',960,570);
+ ctx.fillStyle='#87968d';ctx.font='400 23px "Malgun Gothic",sans-serif';ctx.fillText('THE BOILING LIVING ROOM',960,635);ctx.globalAlpha=1;
+}
+function drawFrame(t){
+ ctx.fillStyle='#000';ctx.fillRect(0,0,1920,1080);
+ if(t<10){cover(trailer,1);const fade=1-smoothstep(9,10,t);ctx.fillStyle=`rgba(0,0,0,${1-fade})`;ctx.fillRect(0,0,1920,1080);return;}
+ if(t<12){drawTitleCard(t);return;}
+ if(t>=58){drawOutro(t);return;}
+ const index=Math.min(4,Math.floor((t-12)/9.2));const local=(t-(12+index*9.2))/9.2;
+ const img=images[index];const scale=1.015+local*.04,dx=(index%2?1:-1)*local*18,dy=-local*10;
+ cover(img,scale,dx,dy);vignette();
+ const fadeIn=smoothstep(0,.7,local),fadeOut=1-smoothstep(.87,1,local);caption(captions[index],fadeIn*fadeOut);
+ if(local>.87&&index<4){const nextAlpha=smoothstep(.87,1,local);cover(images[index+1],1.015,0,0,nextAlpha);}
+}
+async function run(){
+ images.push(...await Promise.all(shots.map(loadImage)));await Promise.all([waitMedia(trailer),waitMedia(bgm)]);
+ const audioCtx=new AudioContext(),dest=audioCtx.createMediaStreamDestination();
+ const trailerSource=audioCtx.createMediaElementSource(trailer),bgmSource=audioCtx.createMediaElementSource(bgm);
+ const trailerGain=audioCtx.createGain(),bgmGain=audioCtx.createGain();trailerGain.gain.value=.9;bgmGain.gain.value=.42;
+ trailerSource.connect(trailerGain).connect(dest);bgmSource.connect(bgmGain).connect(dest);
+ const stream=canvas.captureStream(30);dest.stream.getAudioTracks().forEach(track=>stream.addTrack(track));
+ const formats=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus'];
+ const mimeType=formats.find(type=>MediaRecorder.isTypeSupported(type))||'video/webm';
+ const extension=mimeType.startsWith('video/mp4')?'mp4':'webm';const chunks=[];
+ const recorder=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:9000000,audioBitsPerSecond:192000});
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const done=new Promise((resolve,reject)=>{recorder.onerror=e=>reject(e.error||e);recorder.onstop=async()=>{const blob=new Blob(chunks,{type:mimeType});const buffer=Buffer.from(await blob.arrayBuffer());const out=path.join(outputDir,`Boiling-Living-Room-Gameplay-60s.${extension}`);fs.writeFileSync(out,buffer);resolve({out,size:buffer.length,mimeType});};});
+ await audioCtx.resume();trailer.currentTime=0;await trailer.play();recorder.start(1000);const started=performance.now();let bgmStarted=false;
+ function tick(now){const t=(now-started)/1000;if(t>=10&&!bgmStarted){bgmStarted=true;trailer.pause();bgm.currentTime=0;bgm.play();}
+  drawFrame(Math.min(t,60));if(t<60)requestAnimationFrame(tick);else{bgm.pause();recorder.stop();}}
+ requestAnimationFrame(tick);const result=await done;ipcRenderer.send('steam-media-done',result);
+}
+run().catch(error=>{
+ const message=String(error?.stack||error);
+ try{fs.writeFileSync(path.join(outputDir,'steam-media-error.log'),message)}catch{}
+ ipcRenderer.send('steam-media-error',message);
+});
+</script>

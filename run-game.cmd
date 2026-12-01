@@ -1,0 +1,8 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\desktop.ps1" -Action run
+set "RESULT=%ERRORLEVEL%"
+if not "%RESULT%"=="0" echo ERROR: Operation failed. See details above.
+if not "%RESULT%"=="0" pause
+exit /b %RESULT%

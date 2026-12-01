@@ -62,143 +62,19 @@
     @media (max-width:600px) { main { padding:22px 18px 32px; } .rail { padding:24px 18px; } .event { grid-template-columns:1fr; gap:20px; } .news { grid-template-columns:1fr; gap:7px; } aside { display:block; } .ending { padding:26px; } .family { transform:scale(.82); transform-origin:bottom center; } .family-dad { left:10%; } .family-mom { left:29%; } .family-son { left:52%; } .family-daughter { left:69%; } .start-meta { align-items:start; flex-direction:column; } .start-button { width:100%; } }
   </style>
   <link rel="stylesheet" href="presentation.css">
+  <link rel="stylesheet" href="survival.css">
+  <link rel="stylesheet" href="industrial-ui.css">
+  <link rel="stylesheet" href="shift-integration.css">
 </head>
 <body>
   <div id="app"></div>
-  <script src="characters.js"></script>
-  <script src="room-ui.js"></script>
+  <script src="events.js"></script>
+  <script src="survival-engine.js"></script>
   <script src="save-game.js"></script>
-  <script>
-    const events = [
-      { title:'가족 대표 인증이 거절되었습니다', tag:'시민 패스 / 디지털 격차', text:'수경의 시민 패스가 세 번 거절됐다. 내일부터 배급소는 얼굴 인증을 통과한 사람만 들인다.', choices:[['A','암시장 계정을 산다','비상금 -18 · 해킹 위험'],['B','오프라인 민원실에 간다','비상금 -8 · 하루 소득 상실'],['C','가족 계정을 함께 등록한다','배터리 -4 · 연대 상승']] },
-      { title:'철조망을 세우자는 방송', tag:'아파트 입대의 / 빈부격차', text:'폭우가 고지대까지 번졌다. 관리소장은 외부 난민을 막을 PMC 분담금을 요구한다.', choices:[['A','적극 동참한다','비상금 -22 · 우리 동만 안전'],['B','거부하고 방관한다','공동 배급 신뢰 하락'],['C','분담금을 난민 급식으로 돌린다','식량 -6 · 공동체 신뢰 상승']] },
-      { title:'젖은 아이가 문을 두드린다', tag:'현관 앞 / 기후 난민', text:'인터폰 너머로 아이의 기침이 들린다. “물 한 모금만요.” 수경은 이미 문고리를 잡았다.', choices:[['A','문을 열고 들인다','식수 -10 · 감염 위험'],['B','인터폰을 꺼버린다','자원 보존 · 인간성 하락'],['C','문틈으로 물과 담요를 건넨다','식수 -6 · 작은 신뢰']] },
-      { title:'서연에게 복구 징용령이 왔다', tag:'청년 고립 / 미래 포기', text:'오염 지역 복구를 위해 20대가 호출됐다. 거부하면 가족의 시민 패스도 정지된다.', choices:[['A','벽장 방공호에 숨긴다','배급 중단 위험 · 서연 보호'],['B','안전 장비를 쥐여 보낸다','식량 +8 · 서연 멘탈 하락'],['C','이웃들과 가짜 신분증을 만든다','비상금 -12 · 연대 상승']] },
-      { title:'정수장이 마지막 경고를 보냈다', tag:'인과 지연 / 기반 시설', text:'물을 끌어올릴 전력이 사흘 안에 끊긴다. 지금의 작은 절약이 내일의 생존을 결정한다.', choices:[['A','우리 집 물통부터 채운다','식수 +12 · 공동체 신뢰 하락'],['B','복도 저수조를 함께 수리한다','식수 -4 · 연대 크게 상승'],['C','라디오 주파수를 공개한다','배터리 -5 · 정보망 상승']] },
-      { title:'배급 앱이 새 등급을 발표했다', tag:'디지털 계급 / 고스트', text:'앱은 기부 이력이 없는 가구의 배급을 한 단계 낮췄다. 데이터가 곧 신분증이 됐다.', choices:[['A','우리 가족 기록만 위조한다','비상금 -10 · 이기심 상승'],['B','고스트 주민의 명단을 공개한다','배터리 -8 · 연대 상승'],['C','아무것도 하지 않는다','사기 하락 · 다음 날 배급 감소']] },
-      { title:'엘리베이터가 멈췄다', tag:'가정의 방공호화 / 이웃', text:'정전으로 18층 복도가 봉쇄됐다. 옆집은 어린아이를 데리고 계단에 갇혔다.', choices:[['A','우리 집 문만 잠근다','배터리 보존 · 이기심 상승'],['B','손전등을 들고 구조한다','배터리 -7 · 체력 소모'],['C','층간 방송을 연결한다','배터리 -3 · 공동 대응']] },
-      { title:'플랫폼 일당이 반 토막 났다', tag:'노동 불안 / 빈부격차', text:'민우의 배달 플랫폼은 위험 수당을 없앴다. 오늘 벌지 않으면 내일 먹을 것이 없다.', choices:[['A','위험 지역 배달을 수락한다','비상금 +14 · 건강 위험'],['B','동료들과 작업을 거부한다','비상금 -6 · 연대 상승'],['C','아파트 배급을 훔쳐 나온다','식량 +10 · 도덕심 급락']] },
-      { title:'수경이 낯선 사람의 이름을 적었다', tag:'돌봄 노동 / 연대', text:'수경은 복도에 남은 사람들의 상태를 기록했다. 하지만 그 명단은 가족의 약점을 노출할 수도 있다.', choices:[['A','명단을 불태운다','안전 상승 · 연대 하락'],['B','공유 대장으로 바꾼다','배터리 -4 · 공동체 상승'],['C','우리 가족 정보만 남긴다','안전 상승 · 이기심 상승']] },
-      { title:'준호가 문에 작은 표식을 그렸다', tag:'청년 세대 / 미래', text:'준호는 도움을 청하는 집을 찾기 위해 복도 벽에 표식을 남겼다. 그 표식은 경비대에게도 보인다.', choices:[['A','표식을 지운다','치안 상승 · 미래 포기'],['B','표식을 따라 물을 나눈다','식수 -8 · 도덕심 상승'],['C','암호를 새로 만든다','배터리 -3 · 연대 상승']] },
-      { title:'도시 경계가 닫힌다는 소문', tag:'기후 난민 / 이동', text:'검문소가 닫히면 가족은 이 구역을 빠져나갈 수 없다. 남을지, 떠날지 선택해야 한다.', choices:[['A','가족만 먼저 탈출한다','비상금 -20 · 신뢰 붕괴'],['B','이웃과 함께 이동한다','식량 -8 · 연대 상승'],['C','집을 지키며 버틴다','자원 보존 · 외부 고립']] },
-      { title:'문 밖에서 이름을 부른다', tag:'임계점 / 마지막 선택', text:'누군가가 당신의 이름을 정확히 알고 있다. 가족은 침묵하고, 현관의 잠금 표시만 붉게 깜빡인다.', choices:[['A','문을 잠근 채 숨는다','안전 상승 · 외부 신뢰 붕괴'],['B','문을 열고 함께 아침을 기다린다','식량 -8 · 연대 극대화'],['C','가족만 먼저 탈출한다','비상금 -12 · 관계 붕괴']] }
-    ];
-    let state;
-    function fresh(){ return { day:1, event:0, food:48, water:42, medicine:18, battery:31, money:40, morale:65, health:76, trust:26, danger:28, morality:62, selfishness:18, timeLeft:60, started:false, gameOverReason:null, transitioning:false, paused:false, selectedResource:null, members:{dad:{health:76,morale:65},mom:{health:76,morale:65},son:{health:76,morale:73},daughter:{health:76,morale:65}}, logs:['06:10  라디오가 “정상 운영 중”이라고 반복한다.'] }; }
-    function clamp(n){ return Math.max(0, Math.min(100,n)); }
-    const choiceRequirements = {
-      '0-0': { money:18 }, '0-1': { money:8 }, '0-2': { battery:4 }, '1-0': { money:22, food:4 }, '1-2': { food:6 },
-      '2-0': { water:10, food:2 }, '2-2': { water:6 }, '3-2': { money:12 }, '4-1': { water:4 }, '4-2': { battery:5 },
-      '5-0': { money:10 }, '5-1': { battery:8 }, '5-2': { food:4 }, '6-0': { battery:7 }, '6-1': { battery:7 }, '6-2': { battery:3 }, '7-0': { money:0 },
-      '7-1': { money:6 }, '8-1': { battery:4 }, '9-1': { water:8 }, '9-2': { battery:3 }, '10-0': { money:20 },
-      '10-1': { food:8 }, '11-1': { food:8 }, '11-2': { money:12 }
-    };
-    function canAfford(eventIndex,index){ return Object.entries(choiceRequirements[`${eventIndex}-${index}`] || {}).every(([resource,cost]) => state[resource] >= cost); }
-    function affordabilityText(eventIndex,index){ const missing=Object.entries(choiceRequirements[`${eventIndex}-${index}`] || {}).find(([resource,cost])=>state[resource]<cost); return missing ? `부족: ${missing[0]} ${missing[1]}` : ''; }
-    let timerHandle;
-    function isGameOver(){ return Boolean(state.gameOverReason) || state.day>30; }
-    function checkNoChoices(){
-      if(state.started && !isGameOver() && !events[state.event % events.length].choices.some((_,i)=>canAfford(state.event % events.length,i))){
-        state.gameOverReason='no-choices';
-        state.logs.unshift(`${String(state.day).padStart(2,'0')}일  게임 종료 / 자원 부족으로 모든 선택 불가`);
-      }
-      if(isGameOver()){ clearInterval(timerHandle); if(state.started) saveGame(); }
-      return isGameOver();
-    }
-    function startTimer(){
-      clearInterval(timerHandle);
-      if(!state.started || state.paused || state.transitioning || checkNoChoices()) return;
-      timerHandle=setInterval(()=>{
-        if(checkNoChoices()){ render(); return; }
-        if(!state.started || state.paused || state.transitioning) return;
-        state.timeLeft--;
-        if(state.timeLeft>0) saveGame();
-        if(state.timeLeft<=0){
-          const eventIndex=state.event % events.length;
-          const fallback=canAfford(eventIndex,1)?1:events[eventIndex].choices.findIndex((_,i)=>canAfford(eventIndex,i));
-          choose(fallback,true);
-        } else {
-          document.querySelectorAll('.clock-ring').forEach(clock=>{
-            clock.textContent=state.timeLeft;
-            clock.classList.toggle('urgent',state.timeLeft<=10);
-          });
-        }
-      },1000);
-    }
-    function togglePause(){
-      if(!state.started || state.transitioning || isGameOver()) return;
-      state.paused=!state.paused;
-      clearInterval(timerHandle); saveGame(); render();
-      if(!state.paused) startTimer();
-    }
-    function startGame(){
-      if(state.started) return;
-      state.started=true; state.timeLeft=60; state.transitioning=true;
-      const activeState=state;
-      saveGame(); render();
-      showDayTransition(state.day,()=>{
-        if(state!==activeState || isGameOver()) return;
-        state.transitioning=false; render(); startTimer();
-      });
-    }
-    function choose(index, timedOut=false){
-      if(!state.started || state.paused || state.transitioning) return;
-      if(checkNoChoices()){ render(); return; }
-      const eventIndex=state.event % events.length; const e=events[eventIndex];
-      if(!Number.isInteger(index) || !e.choices[index] || !canAfford(eventIndex,index)) return;
-      const selectedChoice=document.querySelectorAll('.choice')[index]; pulseChoice(selectedChoice);
-      clearInterval(timerHandle);
-      const effects=[
-        [{money:-18,morality:-8,selfishness:10,danger:4,trust:-2},{money:-8,morality:2,selfishness:2,health:-4,trust:3},{battery:-4,morality:8,selfishness:-3,trust:10}],
-        [{money:-22,danger:-18,food:-4,morality:-12,selfishness:16,trust:-8},{morality:-4,selfishness:9,trust:-14},{food:-6,morality:12,selfishness:-8,trust:18}],
-        [{water:-10,food:-2,trust:16,morality:15,selfishness:-12,morale:12},{morale:-14,trust:-12,morality:-16,selfishness:18},{water:-6,trust:7,morality:8,selfishness:-5,morale:4}],
-        [{danger:20,morale:8,morality:5,selfishness:11,trust:-6},{food:8,morale:-20,health:-8,morality:-13,selfishness:12,trust:-8},{money:-12,trust:24,morality:12,selfishness:-9,morale:10}],
-        [{water:12,trust:-15,danger:8,morality:-10,selfishness:16},{water:-4,trust:24,morale:10,morality:14,selfishness:-12},{battery:-5,trust:10,morality:7,selfishness:-6}],
-        [{money:-10,morality:-10,selfishness:18,trust:-3},{battery:-8,trust:24,morality:15,selfishness:-12},{morale:-8,food:-4,morality:-8,selfishness:10}],
-        [{battery:-7,morality:-8,selfishness:16,trust:-8},{battery:-7,health:-5,morality:12,selfishness:-8,trust:14},{battery:-3,trust:18,morality:8,selfishness:-6}],
-        [{money:14,health:-8,morality:-9,selfishness:12},{money:-6,trust:18,morality:13,selfishness:-9},{food:10,morality:-24,selfishness:24,trust:-16}],
-        [{morality:-6,selfishness:13,trust:-14},{battery:-4,trust:22,morality:15,selfishness:-11},{morality:-8,selfishness:15,trust:-5}],
-        [{morality:-18,selfishness:15,trust:-12},{water:-8,morality:18,selfishness:-13,trust:20},{battery:-3,trust:15,morality:10,selfishness:-6}],
-        [{money:-20,morality:-16,selfishness:20,trust:-25},{food:-8,morality:14,selfishness:-12,trust:25},{morale:-10,morality:-8,selfishness:13,trust:-12}],
-        [{morality:-15,selfishness:19,trust:-22},{food:-8,trust:30,morality:18,selfishness:-16},{money:-12,morale:-15,morality:-20,selfishness:24,trust:-25}]
-      ][eventIndex][index];
-      updateResidentCondition(effects,eventIndex);
-      Object.entries(effects).forEach(([key,value])=>state[key]=key==='money'||key==='food'||key==='water'||key==='medicine'||key==='battery'?Math.max(0,state[key]+value):clamp(state[key]+value));
-      state.logs.unshift(`${String(state.day).padStart(2,'0')}일  ${timedOut?'시간 초과 / '+e.choices[index][1]:' '+e.choices[index][1]} / ${resultText(effects)}`); state.day++; state.event++; state.timeLeft=60;
-      state.transitioning=true;
-      saveGame(); render();
-      if(isGameOver()){ state.transitioning=false; return; }
-      const activeState=state;
-      showDayTransition(state.day, () => {
-        if(state!==activeState || isGameOver()) return;
-        state.transitioning=false; render();
-        showSimulation(timedOut?'결정 시간이 끝났습니다. 가능한 선택을 자동 실행했습니다.':e.choices[index][1], index===1?'hard':'good');
-        if(state.day<=30) startTimer();
-      });
-    }
-    function resultText(e){ const labels={food:'식량',water:'식수',medicine:'약품',battery:'배터리',money:'비상금',morale:'사기',health:'건강',trust:'연대',danger:'치안',morality:'도덕심',selfishness:'이기심'}; return Object.entries(e).map(([k,v])=>`${labels[k]||k} ${v>0?'+':''}${v}`).join(' · '); }
-    function ending(){ if(state.gameOverReason==='no-choices') return ['더 이상 선택할 수 없습니다','현재 보유한 자원으로는 어떤 선택도 실행할 수 없어 게임이 종료되었습니다. 다시 시작하여 자원과 선택을 새롭게 관리해 보세요.']; if(state.health<=0 || state.morale<=0 || state.food<=0 || state.water<=0) return ['철새의 낙하','문을 잠그고 버틴 끝에, 가족은 결국 집을 떠난다. 철조망 너머에서 손을 뻗는 순간, 우리가 외면했던 사람들의 표정이 자신들의 얼굴 위에 겹쳐진다.']; if(state.trust>=70 && state.morale>=55) return ['연대의 온기','도시는 무너졌지만 복도에는 불이 켜졌다. 필터를 고치는 손, 감자를 심는 손, 아이에게 글을 가르치는 손이 서로를 찾아냈다. 방공호는 철문이 아니라 열린 문이었다.']; return ['요새 속의 시체들','구조대가 도착했을 때 거실에는 통조림이 가득했다. 약품은 남아 있었지만 가족은 서로를 잃었고, 수경은 말을 잃었다. 우리는 살아남았다. 아무도 남지 않았지만.']; }
-    function render(){
-      const e=events[state.event % events.length], phase=state.day>20?'late':state.day>10?'mid':'';
-      const ended=checkNoChoices();
-      const resources=[['식량',state.food,'캔 / 가족 4인'],['식수',state.water,'정수 필터 잔량'],['약품',state.medicine,'가족 응급약'],['배터리',state.battery,'라디오와 패스'],['비상금',state.money,'플랫폼 노동 정산액']];
-      const moralClass=state.morality<35?'morality-low':'';
-      const selfishClass=state.selfishness>65?'selfish-high':'';
-      document.getElementById('app').innerHTML=`<div class="shell"><section class="rail"><div><div class="eyebrow">Narrative survival sim / 2038</div><h1>임계점의<br>거실</h1><p class="rail-copy">문을 걸어 잠글 때마다<br>바깥세상의 지옥은<br>1미터씩 다가온다.</p><div class="day-wrap"><div class="day">${String(state.day).padStart(2,'0')}</div><div class="day-label">DAY / 30 &nbsp; · &nbsp; 신송도 4구역</div></div><div class="meter"><div class="meter-line"><span>도시의 임계점</span><span>${state.danger}%</span></div><div class="meter-bar"><div class="meter-fill fill-red" style="width:${state.danger}%"></div></div></div></div><p class="quote">“가족을 지키는 일과<br>세상을 버리는 일의<br>경계는 생각보다 얇았다.”</p></section><main><div class="topbar"><div class="status"><span class="status-dot"></span>${ended?'기록 종료':state.paused?'일시정지 · 자원을 확인하세요':state.transitioning?'새로운 아침을 기다리는 중':state.started?'비상 채널 / 연결됨':'시스템 대기 중'}</div><div style="display:flex;align-items:center;gap:10px"><div class="decision-clock"><span class="clock-ring ${state.timeLeft<=10?'urgent':''}">${state.timeLeft}</span>SEC</div><button class="pause-control" onclick="togglePause()" ${!state.started || ended || state.transitioning?'disabled':''} aria-pressed="${state.paused}">${state.paused?'▶ 계속하기':'Ⅱ 일시정지'}</button>${saveStatusMarkup()}<button class="restart" onclick="returnToTitle()">타이틀로</button></div></div><section class="news"><div class="news-tag">MORNING<br>BRIEFING</div><div><h2>${state.day<11?'폭우 경보가 발령되었습니다.':state.day<21?'아파트 외부인의 출입이 통제됩니다.':'국가 기반 시설의 38%가 정지했습니다.'}</h2><p>오염도 ${Math.min(99,18+state.day*2)}% · 물가 ${Math.round(100+state.day*8)}% · 배급 신뢰도 ${Math.max(8,100-state.danger)}%</p></div></section><div class="living-room ${phase} ${state.paused?'is-paused':''}"><div class="room-atmosphere" aria-hidden="true"></div>${Object.keys(characterArt).map(id=>residentMarkup(id)).join('')}<div class="room-label">SHELTER 04 <span>신송도 · 가족의 거실</span></div></div><section class="event"><div class="event-copy"><div class="kicker">AFTERNOON / ${e.tag}</div><h2>${e.title}</h2><p>${e.text}</p><div class="decision-clock"><span class="clock-ring ${state.timeLeft<=10?'urgent':''}">${state.timeLeft}</span>선택 가능 시간</div></div><div class="choices" aria-label="오늘의 선택">${e.choices.map((c,i)=>`<button class="choice" onclick="choose(${i})" ${!state.started || ended || state.paused || state.transitioning || !canAfford(state.event % events.length,i)?'disabled':''}><span class="choice-key">${c[0]}</span><span><strong>${c[1]}</strong><small>${c[2]}</small></span></button>`).join('')}</div></section></main><aside><h3>보급 현황 <small>SUPPLIES</small></h3>${resources.map(x=>`<div class="resource"><div class="resource-head"><span>${x[0]}</span><span class="resource-value">${x[1]}</span></div><div class="resource-note">${x[2]}</div></div>`).join('')}<div class="allocation"><h3>가족의 가치 지표 <small>RESIDENTS</small></h3><div class="alloc-row"><span>민우 / 생존·효율</span><span>${clamp(50+state.money-state.danger)}</span></div><div class="alloc-row"><span>수경 / 인도주의</span><span>${state.trust}</span></div><div class="alloc-row"><span>준호 / 미래 세대</span><span>${clamp(state.morale+8)}</span></div><div class="alloc-row"><span>서연 / 기후 멘탈</span><span>${state.morale}</span></div></div><div class="log"><h3>밤의 기록 <small>ARCHIVE</small></h3>${state.logs.slice(0,4).map(l=>`<p>${escapeHTML(l)}</p>`).join('')}</div></aside>${!state.started?`<section class="title-screen" aria-label="게임 시작 화면">
-  <div class="title-city" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="title-rain" aria-hidden="true"></div>
-  <header class="title-top"><span class="title-brand">TLR <span>／</span> NARRATIVE SURVIVAL</span><span class="broadcast"><i></i> 비상 방송 수신 중</span></header>
-  <div class="title-layout"><div class="title-copy"><div class="title-location">2038 · 대한민국 신송도 · 격리구역 04</div><div class="title-rule"></div>
-    <p class="title-prelude">세상이 잠긴다. 문을 잠근다.</p><h2>임계점의<br><span>거실</span><small>THE BOILING LIVING ROOM</small></h2>
-    <p class="title-description">문밖에는 무너지는 도시.<br>문 안에는 지켜야 할 네 사람.<br>당신의 선택은 누구를 살아남게 할 것인가.</p>
-    ${mainMenuMarkup()}
-    <div class="title-rules"><span><b>04</b> 가족 구성원</span><span><b>30</b> 생존 일수</span><span><b>60</b> 선택 제한 / 초</span></div>
-  </div><div class="title-art" aria-hidden="true"><div class="title-halo"></div><div class="title-family">${Object.entries(characterArt).map(([id,c])=>`<img class="title-person title-${id}" src="${c.image}" alt="">`).join('')}</div><div class="title-caption"><span>RESIDENT FILE / 04</span><p>우리는 아직, 이곳에 있다.</p></div></div></div>
-  <footer class="title-footer"><span>▰ &nbsp; 외부 통신 불안정 <em>／</em> 대피 명령 대기</span><span>매일 한 번의 선택. 되돌릴 수 없는 결과.</span></footer>
-</section>`:''}${ended?`<div class="overlay"><div class="ending" role="alertdialog" aria-modal="true" aria-label="게임 종료"><div class="eyebrow">DAY ${state.day} / END OF SIGNAL</div><h2>${ending()[0]}</h2><p>${ending()[1]}</p><button onclick="returnToTitle()">다시 거실로</button></div></div>`:''}</div>`;
-    }
-    state=fresh(); render();
-  </script>
-  <script src="ui-effects.js"></script>
+  <script src="audio-ui.js"></script>
+  <script src="intro-ui.js"></script>
+  <script src="title-ui.js"></script>
+  <script src="shift-integration.js"></script>
+  <script src="survival-ui.js"></script>
 </body>
 </html>

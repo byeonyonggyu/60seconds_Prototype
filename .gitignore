@@ -1,0 +1,7 @@
+node_modules/
+node_modules-install-incomplete/
+release/
+.pnpm-store/
+.pnpm-home/
+.electron-cache/
+*.log

@@ -1,0 +1,41 @@
+.survival-screen.reality-room{background-image:var(--reality-image)!important}
+.journal-choice[aria-pressed=true]{outline:2px solid #e9cb74;outline-offset:-2px}
+/* Match the original control dock; keep prop art inside actionable controls. */
+.game-dock .reality-dock{display:flex;min-width:0;flex-wrap:wrap;background:#11140e;border-inline:1px solid #665d2b}
+.game-dock .reality-dock button:disabled{opacity:.55}
+.reality-clue img{width:25px;height:25px;object-fit:contain}
+.game-dock .reality-dock{flex:1 1 0;display:flex}
+.game-dock nav .reality-clue{display:flex;align-items:center;justify-content:center;gap:5px;padding-inline:5px}
+.game-dock nav .reality-clue span{display:grid;gap:3px}
+@media(max-width:850px){.game-dock nav .reality-clue img{display:none}.game-dock nav button{min-width:0}}
+
+
+
+.reality-transition{position:fixed;inset:0;z-index:9999;pointer-events:auto;background:#090d0c;animation:signal-blackout 540ms linear both}
+.reality-transition::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#aeba7c29,transparent 67%),repeating-linear-gradient(0deg,transparent 0 3px,#b8cf9320 4px 5px);animation:signal-residue 540ms ease-out both}
+.survival-screen.reality-signal-out .cast-row{animation:signal-compress 240ms ease-in both}
+.survival-screen.reality-signal-in .cast-row{animation:signal-return 280ms ease-out both}
+@keyframes signal-blackout{0%,100%{opacity:0}42%,49%{opacity:1}}
+@keyframes signal-residue{0%,30%,100%{opacity:0}48%{opacity:.5}68%{opacity:.18}}
+@keyframes signal-compress{72%{translate:-2px 0}86%{translate:2px 0}to{translate:0 0;filter:blur(3px) saturate(.4);scale:1.018}}
+@keyframes signal-return{from{filter:blur(3px) saturate(.55);scale:1.018}18%{translate:-1px 0}35%,to{translate:0 0}to{filter:none;scale:1}}
+@media(prefers-reduced-motion:reduce){.reality-transition{display:none}.survival-screen.reality-signal-in .cast-row,.survival-screen.reality-signal-out .cast-row{animation:none}}
+.reality-transition::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#b4c69b25 0 1px,transparent 1px 4px),linear-gradient(0deg,transparent 25%,#a9bda836 35%,transparent 44%,#d1c78026 67%,transparent 74%);background-size:100% 7px,100% 100%;animation:signal-static 540ms steps(1,end) both}
+@keyframes signal-static{
+  0%,24%,78%,100%{opacity:0;transform:none}
+  25%{opacity:.30;transform:translateY(-3px);background-position:0 2px,0 0}
+  34%{opacity:.52;transform:translateY(3px);background-position:0 -2px,0 8px}
+  43%{opacity:.38;transform:translateY(-2px);background-position:0 4px,0 -6px}
+  52%{opacity:.58;transform:translateY(2px);background-position:0 1px,0 4px}
+  62%{opacity:.30;transform:none;background-position:0 -3px,0 0}
+  70%{opacity:.13;transform:none}
+}
+.reality-journal-note{font-family:inherit;letter-spacing:normal}
+.reality-journal-note strong{color:#f2df86}
+.survival-screen button:focus-visible{outline:2px solid #d4c284;outline-offset:-4px}
+.survival-screen .journal-choice[aria-pressed=true]:focus-visible{outline-offset:-5px}
+.scene-messages{position:absolute;top:100px;left:32px;right:24px;z-index:4;display:flex;align-items:flex-start;gap:12px;pointer-events:none}
+.scene-messages .scene-caption,.scene-messages .resource-toast{position:relative;inset:auto;margin:0;min-width:0}
+.scene-messages .scene-caption{display:block;flex:0 1 auto}
+.scene-messages .resource-toast{flex:0 1 500px;pointer-events:auto}
+@media(max-width:700px){.scene-messages{top:151px;left:13px;right:13px;flex-direction:column;gap:5px}.scene-messages .resource-toast{flex:auto;max-height:72px}}

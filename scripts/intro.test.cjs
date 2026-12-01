@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const handlers={},keys={},classes=new Set();let removed=false,synced=0;
+const video={paused:false,events:{},addEventListener(name,fn){this.events[name]=fn;},play(){this.paused=false;return Promise.resolve();},pause(){this.paused=true;}};
+const start={addEventListener(name,fn){handlers.start=fn;}},skip={addEventListener(name,fn){handlers.skip=fn;}};
+const root={className:'',innerHTML:'',setAttribute(){},classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)},querySelector:s=>s==='video'?video:s==='.intro-start'?start:s==='.intro-skip'?skip:null,remove(){removed=true;}};
+const document={createElement:()=>root,body:{appendChild(){}},addEventListener:(name,fn)=>keys[name]=fn};
+const ctx=vm.createContext({console,document,syncBgm:()=>synced++,setTimeout:fn=>(fn(),1)});vm.runInContext(fs.readFileSync('intro-ui.js','utf8'),ctx);const run=code=>vm.runInContext(code,ctx);
+run('showIntroTrailer()');assert.equal(run('introPlaying'),true);assert.match(root.innerHTML,/GameTrailerVideo\.mp4/);assert.match(root.innerHTML,/intro-curtain/);assert.match(root.innerHTML,/F11 · 전체화면/);assert.equal(classes.has('reveal'),true);assert.equal(video.paused,false);
+video.events.ended();assert.equal(run('introPlaying'),false);assert.equal(classes.has('fade-out'),true);assert.equal(video.paused,true);assert.equal(removed,true);assert.equal(synced,1);
+run('finishIntroTrailer()');assert.equal(synced,1);
+console.log('PASS startup trailer autoplay, completion fade and one-time transition to lobby.');
